@@ -1,3 +1,13 @@
+## 0.4.0
+
+- Broadened platform and build system compatibility:
+  - Supports Flutter 3.22 up to current stable.
+  - Android: lowered minimum API level to 21 (Android 5.0 Lollipop).
+  - Android: compatible with Android Gradle Plugin (AGP) 7, 8, and 9 (Groovy and Kotlin plugins).
+  - iOS: lowered minimum iOS deployment target to iOS 12.0.
+- Enhanced update prompt UI, download progress reporting, and error handling resilience.
+- Security and stability improvements for over-the-air bundle downloads.
+
 ## 0.3.1
 
 Compatibility fixes (no API changes):
