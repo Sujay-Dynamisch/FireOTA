@@ -1,3 +1,20 @@
+## 0.4.0
+
+- Broadened platform and build system compatibility:
+  - Supports Flutter 3.22 up to current stable.
+  - Android: lowered minimum API level to 21 (Android 5.0 Lollipop).
+  - Android: compatible with Android Gradle Plugin (AGP) 7, 8, and 9 (Groovy and Kotlin plugins).
+  - iOS: lowered minimum iOS deployment target to iOS 12.0.
+- Enhanced update prompt UI, download progress reporting, and error handling resilience.
+- Security and stability improvements for over-the-air bundle downloads.
+
+## 0.3.1
+
+Compatibility fixes (no API changes):
+- Works in apps from Flutter 3.22 to the current release. Tested in CI by building freshly created apps for iOS and Android on Flutter 3.22.3 and stable.
+- Android: minimum API 21 (was 24). The plugin's build script is now Groovy and adapts to the app: Android Gradle Plugin 7 or 8 with the Kotlin plugin, or AGP 9 with or without built-in Kotlin.
+- iOS: minimum iOS 12 (was 15).
+
 ## 0.3.0
 
 New:
@@ -6,10 +23,6 @@ New:
 - Download progress on iOS too, so the progress bar shows size and percent on both platforms.
 - A failed download now sets the `error` status.
 
-Compatibility:
-- Works in apps from Flutter 3.22 to the current release. Tested in CI by building freshly created apps for iOS and Android on Flutter 3.22.3 and stable.
-- Android: minimum API 21 (was 24). The plugin's build script is now Groovy and adapts to the app: Android Gradle Plugin 7 or 8 with the Kotlin plugin, or AGP 9 with or without built-in Kotlin.
-- iOS: minimum iOS 12 (was 15).
 
 ## 0.2.0
 
