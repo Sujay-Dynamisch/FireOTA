@@ -42,7 +42,8 @@ class FireOTAUpdateBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return FireOTABuilder(
       builder: (context, snapshot) {
-        if (snapshot.status != UpdateStatus.installed || snapshot.pendingReleaseId == null) {
+        if (snapshot.status != UpdateStatus.installed ||
+            snapshot.pendingReleaseId == null) {
           return const SizedBox.shrink();
         }
         final notes = snapshot.available?.notes ?? '';
@@ -52,12 +53,14 @@ class FireOTAUpdateBanner extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(title, style: Theme.of(context).textTheme.titleSmall),
-              if (notes.isNotEmpty) Text(notes, maxLines: 3, overflow: TextOverflow.ellipsis),
+              if (notes.isNotEmpty)
+                Text(notes, maxLines: 3, overflow: TextOverflow.ellipsis),
             ],
           ),
           leading: const Icon(Icons.system_update_alt),
           actions: [
-            TextButton(onPressed: FireOTA.clearPendingUpdate, child: Text(laterLabel)),
+            TextButton(
+                onPressed: FireOTA.clearPendingUpdate, child: Text(laterLabel)),
             FilledButton(onPressed: FireOTA.restart, child: Text(actionLabel)),
           ],
         );
@@ -121,7 +124,10 @@ enum _Phase { available, downloading, ready, failed }
 /// "Update". With the default (`true`) they download in the background and the prompt only asks
 /// to restart.
 class FireOTAUpdatePrompt extends StatefulWidget {
-  const FireOTAUpdatePrompt({super.key, required this.child, this.labels = const FireOTAPromptLabels()});
+  const FireOTAUpdatePrompt(
+      {super.key,
+      required this.child,
+      this.labels = const FireOTAPromptLabels()});
 
   final Widget child;
   final FireOTAPromptLabels labels;
@@ -148,7 +154,11 @@ class _FireOTAUpdatePromptState extends State<FireOTAUpdatePrompt> {
       await FireOTA.downloadUpdate(release);
       await FireOTA.installUpdate(release);
     } on Object catch (error) {
-      if (mounted) setState(() => _failed = error is PlatformException ? (error.message ?? error.code) : '$error');
+      if (mounted) {
+        setState(() => _failed = error is PlatformException
+            ? (error.message ?? error.code)
+            : '$error');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -158,16 +168,26 @@ class _FireOTAUpdatePromptState extends State<FireOTAUpdatePrompt> {
     final release = s.available;
     final id = release?.id;
     final mandatory = release?.mandatory ?? false;
-    final downloading = s.status == UpdateStatus.downloading || s.status == UpdateStatus.downloaded;
-    final pending = s.pendingReleaseId != null && s.pendingReleaseId != s.currentReleaseId ? s.pendingReleaseId : null;
+    final downloading = s.status == UpdateStatus.downloading ||
+        s.status == UpdateStatus.downloaded;
+    final pending =
+        s.pendingReleaseId != null && s.pendingReleaseId != s.currentReleaseId
+            ? s.pendingReleaseId
+            : null;
     if (_failed != null) return _Phase.failed;
     if (id != null &&
         _hidden != id &&
         ((downloading && (mandatory || _userStarted == id)) ||
-            (_busy && _userStarted == id && s.status != UpdateStatus.installed))) {
+            (_busy &&
+                _userStarted == id &&
+                s.status != UpdateStatus.installed))) {
       return _Phase.downloading;
     }
-    if (s.status == UpdateStatus.installed && pending != null && _dismissedReady != pending) return _Phase.ready;
+    if (s.status == UpdateStatus.installed &&
+        pending != null &&
+        _dismissedReady != pending) {
+      return _Phase.ready;
+    }
     if (!FireOTA.autoDownload &&
         release != null &&
         !mandatory &&
@@ -199,7 +219,9 @@ class _FireOTAUpdatePromptState extends State<FireOTAUpdatePrompt> {
                   switchOutCurve: Curves.easeInCubic,
                   transitionBuilder: (child, animation) => FadeTransition(
                     opacity: animation,
-                    child: ScaleTransition(scale: Tween(begin: 0.94, end: 1.0).animate(animation), child: child),
+                    child: ScaleTransition(
+                        scale: Tween(begin: 0.94, end: 1.0).animate(animation),
+                        child: child),
                   ),
                   child: phase == null
                       ? const SizedBox.shrink(key: ValueKey('none'))
@@ -240,56 +262,80 @@ class _FireOTAUpdatePromptState extends State<FireOTAUpdatePrompt> {
                 Wrap(
                   spacing: 8,
                   children: [
-                    if (version.isNotEmpty) Chip(label: Text('v$version'), visualDensity: VisualDensity.compact),
-                    if (size.isNotEmpty) Chip(label: Text(size), visualDensity: VisualDensity.compact),
+                    if (version.isNotEmpty)
+                      Chip(
+                          label: Text('v$version'),
+                          visualDensity: VisualDensity.compact),
+                    if (size.isNotEmpty)
+                      Chip(
+                          label: Text(size),
+                          visualDensity: VisualDensity.compact),
                   ],
                 ),
               ],
             ],
           ),
           actions: [
-            TextButton(onPressed: () => setState(() => _dismissedAvailable = release?.id), child: Text(labels.notNow)),
-            FilledButton(onPressed: release == null ? null : () => _update(release), child: Text(labels.update)),
+            TextButton(
+                onPressed: () =>
+                    setState(() => _dismissedAvailable = release?.id),
+                child: Text(labels.notNow)),
+            FilledButton(
+                onPressed: release == null ? null : () => _update(release),
+                child: Text(labels.update)),
           ],
         );
       case _Phase.downloading:
-        final progress = s.status == UpdateStatus.downloaded ? 1.0 : s.downloadProgress;
+        final progress =
+            s.status == UpdateStatus.downloaded ? 1.0 : s.downloadProgress;
         final total = release?.bundleSize ?? 0;
         final percent = progress == null ? null : (progress * 100).round();
         final detail = progress == null
-            ? (s.status == UpdateStatus.downloaded ? 'Verifying…' : 'Downloading…')
+            ? (s.status == UpdateStatus.downloaded
+                ? 'Verifying…'
+                : 'Downloading…')
             : total > 0
                 ? '${_formatBytes((total * progress).round(), zero: true)} of ${_formatBytes(total)}'
                 : 'Downloading…';
         return AlertDialog(
           icon: const Icon(Icons.downloading),
-          title: Text(mandatory ? labels.requiredTitle : labels.downloadingTitle),
+          title:
+              Text(mandatory ? labels.requiredTitle : labels.downloadingTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(mandatory && notes.isNotEmpty ? notes : labels.downloadingBody),
+              Text(mandatory && notes.isNotEmpty
+                  ? notes
+                  : labels.downloadingBody),
               const SizedBox(height: 20),
               ClipRRect(
                 borderRadius: BorderRadius.circular(4),
                 child: TweenAnimationBuilder<double>(
                   tween: Tween(end: progress ?? 0),
                   duration: const Duration(milliseconds: 250),
-                  builder: (context, value, _) => LinearProgressIndicator(value: progress == null ? null : value, minHeight: 6),
+                  builder: (context, value, _) => LinearProgressIndicator(
+                      value: progress == null ? null : value, minHeight: 6),
                 ),
               ),
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Expanded(child: Text(detail, style: theme.textTheme.bodySmall)),
-                  if (percent != null) Text('$percent%', style: theme.textTheme.labelMedium),
+                  Expanded(
+                      child: Text(detail, style: theme.textTheme.bodySmall)),
+                  if (percent != null)
+                    Text('$percent%', style: theme.textTheme.labelMedium),
                 ],
               ),
             ],
           ),
           actions: mandatory
               ? null
-              : [TextButton(onPressed: () => setState(() => _hidden = release?.id), child: Text(labels.hide))],
+              : [
+                  TextButton(
+                      onPressed: () => setState(() => _hidden = release?.id),
+                      child: Text(labels.hide))
+                ],
         );
       case _Phase.ready:
         return AlertDialog(
@@ -298,8 +344,12 @@ class _FireOTAUpdatePromptState extends State<FireOTAUpdatePrompt> {
           content: Text(notes.isNotEmpty ? notes : labels.readyBody),
           actions: [
             if (!mandatory)
-              TextButton(onPressed: () => setState(() => _dismissedReady = s.pendingReleaseId), child: Text(labels.later)),
-            FilledButton(onPressed: FireOTA.restart, child: Text(labels.restart)),
+              TextButton(
+                  onPressed: () =>
+                      setState(() => _dismissedReady = s.pendingReleaseId),
+                  child: Text(labels.later)),
+            FilledButton(
+                onPressed: FireOTA.restart, child: Text(labels.restart)),
           ],
         );
       case _Phase.failed:
@@ -316,7 +366,9 @@ class _FireOTAUpdatePromptState extends State<FireOTAUpdatePrompt> {
               }),
               child: Text(labels.close),
             ),
-            FilledButton(onPressed: release == null ? null : () => _update(release), child: Text(labels.retry)),
+            FilledButton(
+                onPressed: release == null ? null : () => _update(release),
+                child: Text(labels.retry)),
           ],
         );
     }
@@ -347,8 +399,12 @@ class FireOTAImage extends StatelessWidget {
         future: FireOTA.assetFile(path),
         builder: (context, file) {
           final updated = file.data;
-          if (updated != null) return Image.file(updated, width: width, height: height, fit: fit);
-          if (file.connectionState != ConnectionState.done) return SizedBox(width: width, height: height);
+          if (updated != null) {
+            return Image.file(updated, width: width, height: height, fit: fit);
+          }
+          if (file.connectionState != ConnectionState.done) {
+            return SizedBox(width: width, height: height);
+          }
           return Image.asset(path, width: width, height: height, fit: fit);
         },
       ),

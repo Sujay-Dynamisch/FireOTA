@@ -2,13 +2,16 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 /// The message the CLI signs, the server verifies and the device checks.
-String signatureMessage(String runtimeVersion, String platform, String sha256) =>
+String signatureMessage(
+        String runtimeVersion, String platform, String sha256) =>
     'fireota-update-v1\n$runtimeVersion\n$platform\n${sha256.toLowerCase()}';
 
 /// The certificate is a PEM `PUBLIC KEY` (X.509 SubjectPublicKeyInfo). Android accepts that
 /// directly; iOS's SecKeyCreateWithData wants the inner PKCS#1 RSAPublicKey.
 String publicKeyForPlatform(String pem, String platform) {
-  final body = pem.replaceAll(RegExp(r'-----[^-]+-----'), '').replaceAll(RegExp(r'\s'), '');
+  final body = pem
+      .replaceAll(RegExp(r'-----[^-]+-----'), '')
+      .replaceAll(RegExp(r'\s'), '');
   final spki = base64.decode(body);
   if (platform != 'ios') return base64.encode(spki);
   final outer = _element(spki, 0);
@@ -30,7 +33,9 @@ class _Der {
 
 /// Reads one DER element header: where its content starts and ends.
 _Der _element(Uint8List der, int offset) {
-  if (offset + 1 >= der.length) throw const FormatException('Invalid code signing certificate.');
+  if (offset + 1 >= der.length) {
+    throw const FormatException('Invalid code signing certificate.');
+  }
   var length = der[offset + 1];
   var start = offset + 2;
   if (length & 0x80 != 0) {
@@ -41,6 +46,8 @@ _Der _element(Uint8List der, int offset) {
     }
     start += count;
   }
-  if (start + length > der.length) throw const FormatException('Invalid code signing certificate.');
+  if (start + length > der.length) {
+    throw const FormatException('Invalid code signing certificate.');
+  }
   return _Der(der[offset], start, start + length);
 }

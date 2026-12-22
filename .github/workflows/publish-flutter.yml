@@ -40,6 +40,7 @@ jobs:
           test "fireota-v${version}" = "${GITHUB_REF_NAME}" || { echo "Tag ${GITHUB_REF_NAME} does not match pubspec version ${version}"; exit 1; }
 
       - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test
       # Infos (such as new deprecations) must not block a release; warnings and errors still do.
       - run: flutter analyze --no-fatal-infos
       - run: flutter test

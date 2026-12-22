@@ -20,7 +20,10 @@ abstract class FireOTANative {
 
   /// Download progress events: `{releaseId, received, total}`. Empty where unsupported.
   Stream<Map<String, Object?>> progress();
-  Future<bool> verifySignature({required String message, required String signature, required String publicKey});
+  Future<bool> verifySignature(
+      {required String message,
+      required String signature,
+      required String publicKey});
   Future<void> install(String releaseId);
 
   /// Confirms this launch. Returns `{ok: false, releaseId, reason}` when the patch was rolled back.
@@ -33,16 +36,18 @@ abstract class FireOTANative {
 }
 
 class MethodChannelFireOTANative implements FireOTANative {
-  MethodChannelFireOTANative([MethodChannel? channel]) : _channel = channel ?? const MethodChannel('dev.fireota/flutter');
+  MethodChannelFireOTANative([MethodChannel? channel])
+      : _channel = channel ?? const MethodChannel('dev.fireota/flutter');
 
   final MethodChannel _channel;
 
   @override
-  Future<NativeState> getState() async =>
-      NativeState(await _channel.invokeMapMethod<Object?, Object?>('getState') ?? const {});
+  Future<NativeState> getState() async => NativeState(
+      await _channel.invokeMapMethod<Object?, Object?>('getState') ?? const {});
 
   @override
-  Future<void> setCodePushEnabled(bool enabled) => _channel.invokeMethod('setCodePushEnabled', {'enabled': enabled});
+  Future<void> setCodePushEnabled(bool enabled) =>
+      _channel.invokeMethod('setCodePushEnabled', {'enabled': enabled});
 
   @override
   Future<void> download({
@@ -71,16 +76,26 @@ class MethodChannelFireOTANative implements FireOTANative {
       .handleError((Object _) {});
 
   @override
-  Future<bool> verifySignature({required String message, required String signature, required String publicKey}) async =>
-      await _channel.invokeMethod<bool>('verifySignature', {'message': message, 'signature': signature, 'publicKey': publicKey}) ??
+  Future<bool> verifySignature(
+          {required String message,
+          required String signature,
+          required String publicKey}) async =>
+      await _channel.invokeMethod<bool>('verifySignature', {
+        'message': message,
+        'signature': signature,
+        'publicKey': publicKey
+      }) ??
       false;
 
   @override
-  Future<void> install(String releaseId) => _channel.invokeMethod('install', {'releaseId': releaseId});
+  Future<void> install(String releaseId) =>
+      _channel.invokeMethod('install', {'releaseId': releaseId});
 
   @override
   Future<Map<String, Object?>> markSuccess(String buildId) async =>
-      (await _channel.invokeMapMethod<String, Object?>('markSuccess', {'buildId': buildId})) ?? const {'ok': true};
+      (await _channel.invokeMapMethod<String, Object?>(
+          'markSuccess', {'buildId': buildId})) ??
+      const {'ok': true};
 
   @override
   Future<void> clearPending() => _channel.invokeMethod('clearPending');
@@ -89,7 +104,8 @@ class MethodChannelFireOTANative implements FireOTANative {
   Future<void> clearFailed() => _channel.invokeMethod('clearFailed');
 
   @override
-  Future<String?> assetPath(String path) => _channel.invokeMethod<String>('assetPath', {'path': path});
+  Future<String?> assetPath(String path) =>
+      _channel.invokeMethod<String>('assetPath', {'path': path});
 
   @override
   Future<String?> config() => _channel.invokeMethod<String>('config');
