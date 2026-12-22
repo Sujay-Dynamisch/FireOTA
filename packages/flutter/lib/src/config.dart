@@ -66,7 +66,8 @@ class FireOTAConfig {
   final InstallMode mandatoryInstallMode;
 
   /// Called whenever the update status changes.
-  final void Function(UpdateStatus status, {String? releaseId, String? error})? onStatusChange;
+  final void Function(UpdateStatus status, {String? releaseId, String? error})?
+      onStatusChange;
 
   /// Called for every update event the SDK reports (download_started, install_succeeded,
   /// rollback, ...), even when the report cannot reach the server. Forward it to Sentry,
@@ -92,7 +93,8 @@ class FireOTAConfig {
 
 /// An update event, as reported to the FireOTA server and to [FireOTAConfig.onEvent].
 class FireOTAEvent {
-  const FireOTAEvent({required this.name, required this.releaseId, this.metadata = const {}});
+  const FireOTAEvent(
+      {required this.name, required this.releaseId, this.metadata = const {}});
 
   /// download_started, download_completed, install_succeeded, install_failed or rollback.
   final String name;
@@ -102,5 +104,6 @@ class FireOTAEvent {
   final Map<String, Object?> metadata;
 
   @override
-  String toString() => 'FireOTAEvent($name, $releaseId${metadata.isEmpty ? '' : ', $metadata'})';
+  String toString() =>
+      'FireOTAEvent($name, $releaseId${metadata.isEmpty ? '' : ', $metadata'})';
 }

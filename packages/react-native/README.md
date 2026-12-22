@@ -318,7 +318,7 @@ if (result.updateAvailable) {
 | `useFireOTA()` | State plus `check()`, `install()`, `restart()` for custom UI. |
 | `<UpdateScreen />`, `<UpdatePrompt />` | Ready-made dialogs and screen; theme with `theme={{ accent, onAccent, accentContainer, background, card, text, muted, danger, scrim }}` (Material 3 light/dark by default). |
 
-Options: `appId`, `serverUrl` (required), `runtimeVersion` (defaults to the store version), `channel`, `checkOnAppStart`, `installMode`, `mandatoryInstallMode`, `codeSigningCertificate`, `onStatusChange(status, detail)`.
+Options: `appId`, `serverUrl` (required), `runtimeVersion` (defaults to the store version), `channel`, `checkOnAppStart`, `installMode`, `mandatoryInstallMode`, `codeSigningCertificate`, `onStatusChange(status, detail)`, `onEvent(event)` (every update event as `{ name, releaseId, metadata }`; forward it to your analytics or monitoring).
 
 ## Versioning
 

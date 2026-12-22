@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## 0.8.0
+
+- Added `FireOTAConfig.onEvent` and the exported `FireOTAEvent` type so applications can forward update lifecycle events to their own analytics and monitoring systems. Callback errors are isolated from update and telemetry flows.
+- Added a diagnostic log entry when an `onEvent` callback throws.
+
 ## [0.7.0] - 2026-11-27
 
 ### Added
