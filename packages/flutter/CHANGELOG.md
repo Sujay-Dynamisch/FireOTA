@@ -1,3 +1,7 @@
+## 0.5.1
+
+- Code now matches the Dart formatter and passes all lints (full pub.dev static analysis score). No API changes.
+
 ## 0.5.0
 
 - Flutter's existing `FireOTAConfig.onEvent` callback is now part of the cross-SDK lifecycle events release, alongside the matching React Native callback.

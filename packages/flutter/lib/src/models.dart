@@ -1,5 +1,13 @@
 /// Where the updater is in its lifecycle.
-enum UpdateStatus { idle, checking, upToDate, downloading, downloaded, installed, error }
+enum UpdateStatus {
+  idle,
+  checking,
+  upToDate,
+  downloading,
+  downloaded,
+  installed,
+  error
+}
 
 /// The two kinds of Flutter update the FireOTA CLI builds.
 enum PatchKind {
@@ -26,7 +34,8 @@ class FireOTARelease {
   });
 
   factory FireOTARelease.fromJson(Map<String, Object?> json) {
-    final bundle = (json['bundle'] as Map?)?.cast<String, Object?>() ?? const {};
+    final bundle =
+        (json['bundle'] as Map?)?.cast<String, Object?>() ?? const {};
     final signature = (json['signature'] as Map?)?.cast<String, Object?>();
     return FireOTARelease(
       id: json['id'] as String? ?? '',
@@ -57,13 +66,18 @@ class FireOTARelease {
   /// Server manifest. Flutter updates carry their `fireota.json` descriptor under `flutter`.
   final Map<String, Object?> manifest;
 
-  Map<String, Object?> get descriptor => (manifest['flutter'] as Map?)?.cast<String, Object?>() ?? const {};
+  Map<String, Object?> get descriptor =>
+      (manifest['flutter'] as Map?)?.cast<String, Object?>() ?? const {};
 
-  PatchKind get kind => manifest['format'] == 'flutter-aot' || descriptor['kind'] == 'flutter-aot' ? PatchKind.code : PatchKind.assets;
+  PatchKind get kind =>
+      manifest['format'] == 'flutter-aot' || descriptor['kind'] == 'flutter-aot'
+          ? PatchKind.code
+          : PatchKind.assets;
 
   /// Base fingerprint per ABI that a code patch was compiled against.
   Map<String, String> get baseFingerprints =>
-      ((descriptor['base'] as Map?) ?? const {}).map((key, value) => MapEntry('$key', '$value'));
+      ((descriptor['base'] as Map?) ?? const {})
+          .map((key, value) => MapEntry('$key', '$value'));
 }
 
 /// The answer to an update check.
@@ -135,13 +149,16 @@ class FireOTASnapshot {
       runtimeVersion: runtimeVersion ?? this.runtimeVersion,
       channel: channel ?? this.channel,
       appVersion: appVersion ?? this.appVersion,
-      currentReleaseId: currentReleaseId != null ? currentReleaseId() : this.currentReleaseId,
-      pendingReleaseId: pendingReleaseId != null ? pendingReleaseId() : this.pendingReleaseId,
+      currentReleaseId:
+          currentReleaseId != null ? currentReleaseId() : this.currentReleaseId,
+      pendingReleaseId:
+          pendingReleaseId != null ? pendingReleaseId() : this.pendingReleaseId,
       available: available != null ? available() : this.available,
       error: error != null ? error() : this.error,
       lastCheckedAt: lastCheckedAt ?? this.lastCheckedAt,
       revision: revision ?? this.revision,
-      downloadProgress: downloadProgress != null ? downloadProgress() : this.downloadProgress,
+      downloadProgress:
+          downloadProgress != null ? downloadProgress() : this.downloadProgress,
     );
   }
 }
@@ -163,5 +180,8 @@ class NativeState {
   String? get failedReleaseId => _raw['failedReleaseId'] as String?;
   String? get failedReason => _raw['failedReason'] as String?;
   bool get isFirstRun => _raw['isFirstRun'] == true;
-  Set<String> get blockedReleaseIds => ((_raw['blockedReleaseIds'] as List?) ?? const []).map((e) => '$e').toSet();
+  Set<String> get blockedReleaseIds =>
+      ((_raw['blockedReleaseIds'] as List?) ?? const [])
+          .map((e) => '$e')
+          .toSet();
 }
