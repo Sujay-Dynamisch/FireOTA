@@ -34,8 +34,10 @@ abstract final class FireOTA {
   static Future<void> init(FireOTAConfig config) => _instance.init(config);
   static ValueListenable<FireOTASnapshot> get state => _instance.state;
   static Future<CheckResult> checkForUpdate() => _instance.checkForUpdate();
-  static Future<void> downloadUpdate(FireOTARelease release) => _instance.downloadUpdate(release);
-  static Future<void> installUpdate(FireOTARelease release, {InstallMode mode = InstallMode.nextRestart}) =>
+  static Future<void> downloadUpdate(FireOTARelease release) =>
+      _instance.downloadUpdate(release);
+  static Future<void> installUpdate(FireOTARelease release,
+          {InstallMode mode = InstallMode.nextRestart}) =>
       _instance.installUpdate(release, mode: mode);
   static Future<CheckResult> sync() => _instance.sync();
   static Future<void> restart() => _instance.restart();
@@ -52,7 +54,11 @@ const _maxResponseBytes = 1024 * 1024;
 
 /// The updater. Use [FireOTA] unless you need several instances (tests).
 class FireOTAUpdater with WidgetsBindingObserver {
-  FireOTAUpdater({FireOTANative? native, http.Client? httpClient, String? buildId, String? platform})
+  FireOTAUpdater(
+      {FireOTANative? native,
+      http.Client? httpClient,
+      String? buildId,
+      String? platform})
       : _native = native ?? MethodChannelFireOTANative(),
         _http = httpClient ?? http.Client(),
         _buildId = buildId ?? _compiledBuildId,
@@ -70,7 +76,8 @@ class FireOTAUpdater with WidgetsBindingObserver {
   Future<CheckResult>? _running;
   Map<String, Object?> _remoteConfig = const {};
 
-  final ValueNotifier<FireOTASnapshot> _state = ValueNotifier(const FireOTASnapshot());
+  final ValueNotifier<FireOTASnapshot> _state =
+      ValueNotifier(const FireOTASnapshot());
 
   ValueListenable<FireOTASnapshot> get state => _state;
 
@@ -94,8 +101,12 @@ class FireOTAUpdater with WidgetsBindingObserver {
     // Update metadata decides what code runs: never fetch it over plain HTTP in a release build.
     final server = Uri.tryParse(config.serverUrl);
     final insecureAllowed = config.allowInsecureServer && !kReleaseMode;
-    if (server == null || !server.hasAuthority || (server.scheme != 'https' && !(insecureAllowed && server.scheme == 'http'))) {
-      throw ArgumentError('FireOTA serverUrl must be an https:// URL (got ${config.serverUrl}).');
+    if (server == null ||
+        !server.hasAuthority ||
+        (server.scheme != 'https' &&
+            !(insecureAllowed && server.scheme == 'http'))) {
+      throw ArgumentError(
+          'FireOTA serverUrl must be an https:// URL (got ${config.serverUrl}).');
     }
     // Fail at startup rather than refusing every update later.
     final certificate = config.codeSigningCertificate;
@@ -103,7 +114,8 @@ class FireOTAUpdater with WidgetsBindingObserver {
       try {
         publicKeyForPlatform(certificate, 'ios');
       } on Object {
-        throw ArgumentError('FireOTA codeSigningCertificate is not a valid PEM public key.');
+        throw ArgumentError(
+            'FireOTA codeSigningCertificate is not a valid PEM public key.');
       }
     }
     _config = config;
@@ -112,8 +124,13 @@ class FireOTAUpdater with WidgetsBindingObserver {
     final device = await _native.getState();
     _device = device;
     _runtimeVersion = config.runtimeVersion ??
-        (device.buildNumber.isEmpty ? device.appVersion : '${device.appVersion}+${device.buildNumber}');
-    if (_runtimeVersion.isEmpty) throw StateError('FireOTA could not read the app version; pass runtimeVersion.');
+        (device.buildNumber.isEmpty
+            ? device.appVersion
+            : '${device.appVersion}+${device.buildNumber}');
+    if (_runtimeVersion.isEmpty) {
+      throw StateError(
+          'FireOTA could not read the app version; pass runtimeVersion.');
+    }
 
     _state.value = _state.value.copyWith(
       configured: true,
@@ -127,8 +144,10 @@ class FireOTAUpdater with WidgetsBindingObserver {
 
     if (device.failedReleaseId != null) {
       final reason = device.failedReason ?? 'launch_not_confirmed';
-      unawaited(_report('rollback', device.failedReleaseId!, {'reason': reason}));
-      unawaited(_report('install_failed', device.failedReleaseId!, {'reason': reason}));
+      unawaited(
+          _report('rollback', device.failedReleaseId!, {'reason': reason}));
+      unawaited(_report(
+          'install_failed', device.failedReleaseId!, {'reason': reason}));
       await _native.clearFailed();
     }
 
@@ -169,7 +188,10 @@ class FireOTAUpdater with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
     final last = _lastSyncAt;
-    if (last != null && DateTime.now().difference(last) < _config.minCheckInterval) return;
+    if (last != null &&
+        DateTime.now().difference(last) < _config.minCheckInterval) {
+      return;
+    }
     unawaited(sync());
   }
 
@@ -193,19 +215,28 @@ class FireOTAUpdater with WidgetsBindingObserver {
     var result = CheckResult(
       updateAvailable: available,
       reason: data['reason'] as String?,
-      release: available ? FireOTARelease.fromJson((data['release'] as Map).cast<String, Object?>()) : null,
+      release: available
+          ? FireOTARelease.fromJson(
+              (data['release'] as Map).cast<String, Object?>())
+          : null,
     );
-    final refusal = result.release == null ? null : _refusalFor(result.release!, device);
-    if (refusal != null) result = CheckResult(updateAvailable: false, reason: refusal);
+    final refusal =
+        result.release == null ? null : _refusalFor(result.release!, device);
+    if (refusal != null) {
+      result = CheckResult(updateAvailable: false, reason: refusal);
+    }
 
-    _state.value = _state.value.copyWith(available: () => result.release, lastCheckedAt: DateTime.now());
+    _state.value = _state.value.copyWith(
+        available: () => result.release, lastCheckedAt: DateTime.now());
     if (!result.updateAvailable) _setStatus(UpdateStatus.upToDate);
     return result;
   }
 
   /// Defence in depth: refuse anything this exact build cannot run, before downloading it.
   String? _refusalFor(FireOTARelease release, NativeState device) {
-    if (release.runtimeVersion != _runtimeVersion) return 'runtime_incompatible';
+    if (release.runtimeVersion != _runtimeVersion) {
+      return 'runtime_incompatible';
+    }
     if (device.blockedReleaseIds.contains(release.id)) return 'blocked';
     if (release.bundleSize > _config.maxDownloadBytes) return 'too_large';
     if (release.kind == PatchKind.code) {
@@ -213,7 +244,9 @@ class FireOTAUpdater with WidgetsBindingObserver {
       if (!_config.allowCodePush) return 'code_push_disabled';
       final expected = release.baseFingerprints[device.abi];
       if (expected == null) return 'abi_unsupported';
-      if (expected.toLowerCase() != device.baseFingerprint.toLowerCase()) return 'base_mismatch';
+      if (expected.toLowerCase() != device.baseFingerprint.toLowerCase()) {
+        return 'base_mismatch';
+      }
     }
     return null;
   }
@@ -224,7 +257,9 @@ class FireOTAUpdater with WidgetsBindingObserver {
     if (!RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(release.bundleHash)) {
       throw StateError('The update has no valid checksum.');
     }
-    if (!release.bundleUrl.startsWith('https://')) throw StateError('Updates must be downloaded over HTTPS.');
+    if (!release.bundleUrl.startsWith('https://')) {
+      throw StateError('Updates must be downloaded over HTTPS.');
+    }
     if (release.bundleSize > _config.maxDownloadBytes) {
       unawaited(_report('install_failed', release.id, {'reason': 'too_large'}));
       throw StateError('The update is larger than maxDownloadBytes.');
@@ -232,10 +267,17 @@ class FireOTAUpdater with WidgetsBindingObserver {
     await _assertSigned(release);
     _setStatus(UpdateStatus.downloading, releaseId: release.id);
     unawaited(_report('download_started', release.id));
-    final progress = _native.progress().where((event) => event['releaseId'] == release.id).listen((event) {
+    final progress = _native
+        .progress()
+        .where((event) => event['releaseId'] == release.id)
+        .listen((event) {
       final received = (event['received'] as num?)?.toDouble() ?? 0;
-      final total = (event['total'] as num?)?.toDouble() ?? release.bundleSize.toDouble();
-      if (total > 0) _state.value = _state.value.copyWith(downloadProgress: () => (received / total).clamp(0.0, 1.0));
+      final total =
+          (event['total'] as num?)?.toDouble() ?? release.bundleSize.toDouble();
+      if (total > 0) {
+        _state.value = _state.value.copyWith(
+            downloadProgress: () => (received / total).clamp(0.0, 1.0));
+      }
     });
     try {
       await _native.download(
@@ -247,7 +289,8 @@ class FireOTAUpdater with WidgetsBindingObserver {
       );
     } on PlatformException catch (error) {
       unawaited(_report('install_failed', release.id, {'reason': error.code}));
-      _setStatus(UpdateStatus.error, releaseId: release.id, error: error.message ?? error.code);
+      _setStatus(UpdateStatus.error,
+          releaseId: release.id, error: error.message ?? error.code);
       rethrow;
     } finally {
       // Not awaited: an event channel cancel round-trips to the platform and nothing depends on it.
@@ -262,8 +305,10 @@ class FireOTAUpdater with WidgetsBindingObserver {
     final certificate = _config.codeSigningCertificate;
     if (certificate == null || certificate.isEmpty) {
       if (release.kind == PatchKind.code) {
-        unawaited(_report('install_failed', release.id, {'reason': 'signing_not_configured'}));
-        throw StateError('Code patches must be signed: set codeSigningCertificate in FireOTAConfig.');
+        unawaited(_report('install_failed', release.id,
+            {'reason': 'signing_not_configured'}));
+        throw StateError(
+            'Code patches must be signed: set codeSigningCertificate in FireOTAConfig.');
       }
       return;
     }
@@ -281,7 +326,8 @@ class FireOTAUpdater with WidgetsBindingObserver {
       }
     }
     if (!valid) {
-      unawaited(_report('install_failed', release.id, {'reason': signature == null ? 'unsigned' : 'signature_invalid'}));
+      unawaited(_report('install_failed', release.id,
+          {'reason': signature == null ? 'unsigned' : 'signature_invalid'}));
       throw StateError(
         signature == null
             ? 'The update is not signed; this app only accepts signed updates.'
@@ -291,7 +337,8 @@ class FireOTAUpdater with WidgetsBindingObserver {
   }
 
   /// Applies a downloaded update on the next start, or now with [InstallMode.immediate].
-  Future<void> installUpdate(FireOTARelease release, {InstallMode mode = InstallMode.nextRestart}) async {
+  Future<void> installUpdate(FireOTARelease release,
+      {InstallMode mode = InstallMode.nextRestart}) async {
     await _native.install(release.id);
     _state.value = _state.value.copyWith(pendingReleaseId: () => release.id);
     _setStatus(UpdateStatus.installed, releaseId: release.id);
@@ -306,13 +353,21 @@ class FireOTAUpdater with WidgetsBindingObserver {
       try {
         final result = await checkForUpdate();
         final release = result.release;
-        if (result.updateAvailable && release != null && (_config.autoDownload || release.mandatory)) {
+        if (result.updateAvailable &&
+            release != null &&
+            (_config.autoDownload || release.mandatory)) {
           await downloadUpdate(release);
-          await installUpdate(release, mode: release.mandatory ? _config.mandatoryInstallMode : _config.installMode);
+          await installUpdate(release,
+              mode: release.mandatory
+                  ? _config.mandatoryInstallMode
+                  : _config.installMode);
         }
         return result;
       } catch (error) {
-        _setStatus(UpdateStatus.error, error: error is PlatformException ? (error.message ?? error.code) : '$error');
+        _setStatus(UpdateStatus.error,
+            error: error is PlatformException
+                ? (error.message ?? error.code)
+                : '$error');
         return const CheckResult(updateAvailable: false, reason: 'error');
       } finally {
         _running = null;
@@ -349,7 +404,9 @@ class FireOTAUpdater with WidgetsBindingObserver {
   Future<void> _loadRemoteConfig() async {
     final raw = await _native.config();
     try {
-      _remoteConfig = raw == null ? const {} : (jsonDecode(raw) as Map).cast<String, Object?>();
+      _remoteConfig = raw == null
+          ? const {}
+          : (jsonDecode(raw) as Map).cast<String, Object?>();
     } catch (_) {
       _remoteConfig = const {};
     }
@@ -370,18 +427,22 @@ class FireOTAUpdater with WidgetsBindingObserver {
   bool _autoDownload = true;
 
   void _requireInit() {
-    if (_initializing == null) throw StateError('Call FireOTA.init() before using the SDK.');
+    if (_initializing == null) {
+      throw StateError('Call FireOTA.init() before using the SDK.');
+    }
   }
 
   void _setStatus(UpdateStatus status, {String? releaseId, String? error}) {
     _state.value = _state.value.copyWith(
       status: status,
-      error: () => status == UpdateStatus.error ? (error ?? 'Update failed') : null,
+      error: () =>
+          status == UpdateStatus.error ? (error ?? 'Update failed') : null,
     );
     _config.onStatusChange?.call(status, releaseId: releaseId, error: error);
   }
 
-  Future<Map<String, Object?>> _post(String path, Map<String, Object?> body) async {
+  Future<Map<String, Object?>> _post(
+      String path, Map<String, Object?> body) async {
     final base = _config.serverUrl.replaceAll(RegExp(r'/+$'), '');
     final response = await _http
         .post(
@@ -394,19 +455,25 @@ class FireOTAUpdater with WidgetsBindingObserver {
           body: jsonEncode(body),
         )
         .timeout(const Duration(seconds: 15));
-    if (response.bodyBytes.length > _maxResponseBytes) throw StateError('The FireOTA server reply is too large.');
-    final json = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, Object?>;
+    if (response.bodyBytes.length > _maxResponseBytes) {
+      throw StateError('The FireOTA server reply is too large.');
+    }
+    final json =
+        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, Object?>;
     if (json['success'] != true) {
       final error = (json['error'] as Map?)?.cast<String, Object?>();
-      throw StateError('${error?['message'] ?? 'FireOTA request failed (${response.statusCode})'}');
+      throw StateError(
+          '${error?['message'] ?? 'FireOTA request failed (${response.statusCode})'}');
     }
     return ((json['data'] as Map?) ?? const {}).cast<String, Object?>();
   }
 
   /// Telemetry never blocks or fails an update.
-  Future<void> _report(String event, String releaseId, [Map<String, Object?>? metadata]) async {
+  Future<void> _report(String event, String releaseId,
+      [Map<String, Object?>? metadata]) async {
     try {
-      _config.onEvent?.call(FireOTAEvent(name: event, releaseId: releaseId, metadata: metadata ?? const {}));
+      _config.onEvent?.call(FireOTAEvent(
+          name: event, releaseId: releaseId, metadata: metadata ?? const {}));
     } catch (error) {
       debugPrint('FireOTA: onEvent threw: $error');
     }

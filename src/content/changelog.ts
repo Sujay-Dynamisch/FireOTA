@@ -35,6 +35,25 @@ const SUJAL: ChangelogAuthor = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    slug: "sdk-lifecycle-events",
+    date: "2026-12-20",
+    title: "Update lifecycle events in both SDKs",
+    summary:
+      "@fireota/react-native 0.8.0 adds an onEvent callback, matching Flutter, so you can forward update events to your own analytics and monitoring.",
+    tags: ["React Native 0.8.0", "Flutter 0.5.0"],
+    authors: [SUJAL],
+    body: [
+      {
+        type: "p",
+        text: "Pass onEvent in FireOTAConfig to receive every update event (download_started, download_completed, install_succeeded, install_failed, rollback), even when the report cannot reach the server. Errors thrown by the callback are caught and logged, so they never break an update.",
+      },
+      {
+        type: "code",
+        code: 'FireOTA.configure({\n  appId: "...",\n  serverUrl: "https://ota.example.com",\n  onEvent: (event) => analytics.track(`ota_${event.name}`, { releaseId: event.releaseId }),\n});',
+      },
+    ],
+  },
+  {
     slug: "eas-update-parity",
     date: "2026-11-27",
     title: "EAS Update parity: drop-in CLI commands, expo-updates SDK, and enhanced security",

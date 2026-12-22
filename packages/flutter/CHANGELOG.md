@@ -1,3 +1,8 @@
+## 0.5.0
+
+- Flutter's existing `FireOTAConfig.onEvent` callback is now part of the cross-SDK lifecycle events release, alongside the matching React Native callback.
+- No new Flutter runtime dependencies.
+
 ## 0.4.0
 
 - Broadened platform and build system compatibility:

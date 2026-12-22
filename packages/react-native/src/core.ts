@@ -50,6 +50,14 @@ export interface FireOTAConfig {
   /** When a mandatory update is applied. Default "immediate". */
   mandatoryInstallMode?: InstallMode;
   onStatusChange?: (status: UpdateStatus, detail?: { releaseId?: string; error?: string }) => void;
+  /** Called for each update lifecycle event, even when telemetry cannot reach FireOTA. */
+  onEvent?: (event: FireOTAEvent) => void;
+}
+
+export interface FireOTAEvent {
+  name: string;
+  releaseId: string;
+  metadata?: Record<string, unknown>;
 }
 
 export interface AvailableUpdate {
@@ -138,8 +146,8 @@ export async function clearLogEntriesAsync(): Promise<void> {
   logEntries.length = 0;
 }
 
-let config: Required<Omit<FireOTAConfig, "onStatusChange" | "codeSigningCertificate" | "requestHeaders">> &
-  Pick<FireOTAConfig, "onStatusChange" | "codeSigningCertificate" | "requestHeaders">;
+let config: Required<Omit<FireOTAConfig, "onStatusChange" | "onEvent" | "codeSigningCertificate" | "requestHeaders">> &
+  Pick<FireOTAConfig, "onStatusChange" | "onEvent" | "codeSigningCertificate" | "requestHeaders">;
 let status: UpdateStatus = "idle";
 let running: Promise<CheckResult> | null = null;
 let configuring: Promise<void> | null = null;
@@ -266,6 +274,16 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 
 /** Telemetry never blocks or fails an update. */
 async function report(event: string, releaseId: string, metadata?: Record<string, unknown>) {
+  try {
+    config?.onEvent?.({ name: event, releaseId, ...(metadata ? { metadata } : {}) });
+  } catch (error) {
+    addLogEntry({
+      level: "warn",
+      message: `onEvent callback threw: ${error instanceof Error ? error.message : String(error)}`,
+      code: "EVENT_CALLBACK_ERROR",
+      updateId: releaseId,
+    });
+  }
   try {
     const state = await requireNative().getState();
     await post("/api/public/v1/updates/events", {

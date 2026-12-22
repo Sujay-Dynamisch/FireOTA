@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.10.0] - 2026-12-20
+
+### Added
+- **SDK lifecycle events for host analytics**: `@fireota/react-native` now exposes `FireOTAConfig.onEvent` and `FireOTAEvent`, matching the Flutter SDK's existing callback, so teams can forward update events to their own monitoring and analytics systems. Callback exceptions are contained and recorded in the bounded SDK diagnostic log.
+
+### Changed
+- Bumped the React Native SDK to 0.8.0 and Flutter SDK to 0.5.0. No Flutter runtime dependency change was needed for this release.
+
 ## [0.5.0] - 2026-10-30
 
 ### Added
